@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lapssoq — Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg-base:       #00131d;
+  --bg-surface:    #001a27;
+  --bg-elevated:   #00202e;
+  --bg-card:       #002235;
+  --bg-hover:      #002a3d;
+  --bg-active:     #003550;
+  --border:        rgba(255,255,255,0.07);
+  --border-md:     rgba(255,255,255,0.11);
+  --border-strong: rgba(255,255,255,0.18);
+  --text-primary:   rgba(255,255,255,0.93);
+  --text-secondary: rgba(255,255,255,0.54);
+  --text-muted:     rgba(255,255,255,0.28);
+  --text-disabled:  rgba(255,255,255,0.18);
+  --green:        #22c55e;
+  --green-dim:    rgba(34,197,94,0.12);
+  --green-border: rgba(34,197,94,0.25);
+  --green-text:   #4ade80;
+  --yellow:       #f59e0b;
+  --yellow-dim:   rgba(245,158,11,0.12);
+  --red:          #ef4444;
+  --red-dim:      rgba(239,68,68,0.12);
+  --blue:         #3b82f6;
+  --blue-dim:     rgba(59,130,246,0.12);
+  --sidebar-w:    224px;
+  --topbar-h:     56px;
+  --radius-sm:    8px;
+  --radius-md:    12px;
+  --radius-lg:    16px;
+  --radius-xl:    20px;
+  --shadow-lg:    0 12px 48px rgba(0,0,0,0.5);
+  --font-display: 'Manrope', sans-serif;
+  --font-body:    'Inter', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body { font-family: var(--font-body); background: var(--bg-base); color: var(--text-primary); height: 100%; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea, select { font-family: inherit; }
+a { text-decoration: none; color: inherit; }
+svg { display: block; flex-shrink: 0; }
+ul { list-style: none; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+/* ─── LAYOUT ─── */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ─── SIDEBAR ─── */
+#sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--bg-surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; z-index: 20; }
+.sidebar-logo { height: var(--topbar-h); padding: 0 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.sidebar-logo-mark { width: 28px; height: 28px; background: var(--green); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 13px; color: var(--bg-elevated); flex-shrink: 0; }
+.sidebar-logo-name { font-family: var(--font-display); font-weight: 800; font-size: 15px; color: var(--text-primary); letter-spacing: -0.3px; }
+.sidebar-logo-name span { color: var(--green); }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+.nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); padding: 12px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: background .15s, color .15s; user-select: none; }
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { background: var(--bg-active); color: var(--text-primary); }
+.nav-item.active .nav-icon { color: var(--green); }
+.nav-icon { width: 16px; height: 16px; color: var(--text-muted); transition: color .15s; flex-shrink: 0; }
+.nav-item:hover .nav-icon { color: var(--text-secondary); }
+.nav-item-soon { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--text-muted); background: var(--border); padding: 2px 6px; border-radius: 4px; }
+.sidebar-plan { padding: 14px; margin: 10px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-md); flex-shrink: 0; }
+.plan-name { font-size: 12px; font-weight: 700; color: var(--green-text); margin-bottom: 4px; }
+.plan-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+.plan-bar-track { height: 4px; background: var(--border-md); border-radius: 10px; margin-bottom: 7px; }
+.plan-bar-fill { height: 4px; background: var(--green); border-radius: 10px; }
+.plan-usage { font-size: 12px; color: var(--text-secondary); display: flex; justify-content: space-between; }
+
+/* ─── TOPBAR ─── */
+#topbar { height: var(--topbar-h); background: var(--bg-surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; flex-shrink: 0; }
+.topbar-org { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text-primary); flex: 1; }
+.topbar-org span { color: var(--text-secondary); font-weight: 400; margin-right: 6px; font-size: 13px; }
+.topbar-status { display: flex; align-items: center; gap: 6px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+.status-label { font-size: 13px; color: var(--text-secondary); }
+.topbar-sep { width: 1px; height: 20px; background: var(--border-md); }
+.topbar-bell { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: background .15s, color .15s; cursor: pointer; }
+.topbar-bell:hover { background: var(--bg-hover); color: var(--text-primary); }
+.avatar-btn { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #003550, #22c55e44); border: 1.5px solid var(--border-md); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text-primary); cursor: pointer; }
+
+/* ─── MAIN / CONTENT ─── */
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-base); }
+#content { flex: 1; overflow-y: auto; padding: 28px 32px; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* ─── PAGE HEADER ─── */
+.page-header { margin-bottom: 28px; }
+.page-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+.page-title { font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-primary); letter-spacing: -.5px; margin-bottom: 4px; }
+.page-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ─── BUTTONS ─── */
+.btn { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-body); font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; transition: background .15s, transform .1s, box-shadow .15s; border: none; white-space: nowrap; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--green); color: var(--bg-elevated); }
+.btn-primary:hover { background: #16a34a; box-shadow: 0 4px 16px rgba(34,197,94,0.25); }
+.btn-secondary { background: var(--bg-hover); color: var(--text-primary); border: 1px solid var(--border-md); }
+.btn-secondary:hover { background: var(--bg-active); }
+.btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-md); }
+.btn-sm { font-size: 12px; padding: 6px 12px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* ─── CARD ─── */
+.card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; transition: border-color .2s; }
+
+/* ─── BADGES ─── */
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.badge-active    { color: var(--green-text); background: var(--green-dim); border: 1px solid var(--green-border); }
+.badge-paused    { color: var(--yellow); background: var(--yellow-dim); border: 1px solid rgba(245,158,11,.2); }
+.badge-inactive  { color: var(--text-muted); background: var(--border); border: 1px solid var(--border-md); }
+.badge-nuevo     { color: var(--blue); background: var(--blue-dim); border: 1px solid rgba(59,130,246,.2); }
+.badge-interesado{ color: var(--green-text); background: var(--green-dim); border: 1px solid var(--green-border); }
+.badge-contactado{ color: var(--yellow); background: var(--yellow-dim); border: 1px solid rgba(245,158,11,.2); }
+.badge-cerrado   { color: var(--text-muted); background: var(--border); border: 1px solid var(--border-md); }
+.badge-perdido   { color: var(--red); background: var(--red-dim); border: 1px solid rgba(239,68,68,.2); }
+
+/* ─── FORM ─── */
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 7px; }
+.form-input { width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-md); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 14px; color: var(--text-primary); transition: border-color .15s, box-shadow .15s; outline: none; }
+.form-input::placeholder { color: var(--text-muted); }
+.form-input:focus { border-color: rgba(34,197,94,.4); box-shadow: 0 0 0 3px rgba(34,197,94,.07); }
+.form-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.6; }
+select.form-input { cursor: pointer; }
+
+/* ─── DROPDOWN ─── */
+.dropdown { position: relative; display: inline-flex; }
+.dropdown-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 200; background: var(--bg-card); border: 1px solid var(--border-md); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); min-width: 160px; overflow: hidden; animation: dropIn .15s ease; }
+@keyframes dropIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+.dropdown-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: background .12s, color .12s; }
+.dropdown-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.dropdown-item.danger { color: var(--red); }
+.dropdown-item.danger:hover { background: var(--red-dim); }
+.dropdown-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* ─── MODAL ─── */
+.modal-overlay { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+.modal { background: var(--bg-surface); border: 1px solid var(--border-md); border-radius: var(--radius-xl); width: 100%; max-width: 480px; box-shadow: var(--shadow-lg); animation: slideUp .2s ease; max-height: 90vh; overflow-y: auto; }
+@keyframes slideUp { from {opacity:0;transform:translateY(16px);} to {opacity:1;transform:translateY(0);} }
+.modal-header { padding: 24px 24px 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.modal-title { font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--text-primary); letter-spacing: -.3px; }
+.modal-sub { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.55; }
+.modal-close { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); cursor: pointer; transition: background .15s, color .15s; flex-shrink: 0; }
+.modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+.modal-body { padding: 20px 24px; }
+.modal-footer { padding: 0 24px 24px; display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ─── EMPTY STATE ─── */
+.empty-state { display: flex; flex-direction: column; align-items: center; padding: 72px 24px; text-align: center; }
+.empty-icon { width: 52px; height: 52px; border-radius: var(--radius-lg); background: var(--bg-elevated); border: 1px solid var(--border-md); display: flex; align-items: center; justify-content: center; color: var(--text-muted); margin-bottom: 18px; }
+.empty-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.empty-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6; max-width: 300px; }
+
+/* ─── STAT CARD ─── */
+.stat-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; transition: border-color .2s; }
+.stat-icon { width: 32px; height: 32px; background: var(--bg-elevated); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); margin-bottom: 12px; }
+.stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; }
+.stat-value { font-family: var(--font-display); font-size: 30px; font-weight: 800; color: var(--text-primary); letter-spacing: -1px; line-height: 1; }
+.stat-empty { font-family: var(--font-display); font-size: 30px; font-weight: 800; color: var(--text-disabled); letter-spacing: -1px; line-height: 1; }
+.stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+/* ─── TABLE ─── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+td .cell-primary { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+td .cell-sub { font-size: 12px; color: var(--text-muted); }
+.tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border); }
+
+/* ─── TOAST ─── */
+#toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: var(--bg-card); border: 1px solid var(--border-md); border-radius: var(--radius-md); padding: 12px 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--text-primary); box-shadow: var(--shadow-lg); animation: slideInRight .25s ease; pointer-events: all; min-width: 240px; max-width: 340px; }
+@keyframes slideInRight { from{opacity:0;transform:translateX(20px);} to{opacity:1;transform:translateX(0);} }
+.toast-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--blue); }
+.toast.success .toast-dot { background: var(--green); }
+.toast.error   .toast-dot { background: var(--red); }
+
+/* ─── SEARCH ─── */
+.search-wrap { position: relative; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.search-input { padding-left: 34px !important; }
+
+/* ─── DIVIDER ─── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ─── ONBOARDING ─── */
+#onboarding { position: fixed; inset: 0; z-index: 900; background: var(--bg-base); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.ob-card { background: var(--bg-surface); border: 1px solid var(--border-md); border-radius: var(--radius-xl); width: 100%; max-width: 480px; box-shadow: var(--shadow-lg); }
+.ob-header { padding: 32px 32px 0; text-align: center; }
+.ob-logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 32px; }
+.ob-logo-mark { width: 36px; height: 36px; background: var(--green); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 16px; color: var(--bg-elevated); }
+.ob-logo-name { font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--text-primary); letter-spacing: -.5px; }
+.ob-logo-name span { color: var(--green); }
+.ob-steps { display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 32px; }
+.ob-step { width: 28px; height: 4px; border-radius: 4px; background: var(--border-md); transition: background .3s, width .3s; }
+.ob-step.active { background: var(--green); width: 36px; }
+.ob-step.done   { background: rgba(34,197,94,.4); }
+.ob-title { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--text-primary); letter-spacing: -.4px; margin-bottom: 6px; }
+.ob-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.65; }
+.ob-body { padding: 24px 32px; }
+.ob-footer { padding: 0 32px 32px; display: flex; gap: 10px; }
+.ob-footer .btn { flex: 1; justify-content: center; }
+
+/* ─── DASHBOARD ─── */
+.dashboard-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.dashboard-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.section-title-sm { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+.section-title-sm a { font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: color .15s; }
+.section-title-sm a:hover { color: var(--green-text); }
+
+/* ─── CHANNELS ─── */
+.channels-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; gap: 16px; }
+.channels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 16px; }
+.channel-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; transition: border-color .2s, transform .15s; position: relative; overflow: hidden; }
+.channel-card:hover { border-color: var(--border-md); transform: translateY(-1px); }
+.channel-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--green); opacity:0; transition:opacity .2s; }
+.channel-card.active-channel::before { opacity:1; }
+.channel-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.channel-icon { width: 40px; height: 40px; background: var(--bg-elevated); border-radius: 10px; border: 1px solid var(--border-md); display: flex; align-items: center; justify-content: center; color: var(--green); }
+.channel-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 3px; }
+.channel-number { font-size: 12px; color: var(--text-muted); font-family: monospace; margin-bottom: 12px; }
+.channel-assistant { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg-elevated); border-radius: 8px; border: 1px solid var(--border); }
+.assistant-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--green-dim); border: 1px solid var(--green-border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--green-text); flex-shrink: 0; }
+.assistant-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.assistant-role { font-size: 11px; color: var(--text-muted); }
+.channel-footer { margin-top: 14px; display: flex; align-items: center; gap: 8px; }
+.channel-stat { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); }
+
+/* ─── CONVERSATIONS ─── */
+#conv-view { display: flex; flex: 1; overflow: hidden; background: var(--bg-base); border-radius: var(--radius-lg); border: 1px solid var(--border); }
+.conv-list-panel { width: 300px; flex-shrink: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--bg-surface); }
+.conv-list-header { padding: 16px; border-bottom: 1px solid var(--border); }
+.conv-list-header h3 { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+.conv-filters { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.filter-chip { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 100px; background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer; transition: background .15s, color .15s, border-color .15s; white-space: nowrap; }
+.filter-chip:hover { color: var(--text-secondary); background: var(--bg-hover); }
+.filter-chip.active { background: var(--green-dim); color: var(--green-text); border-color: var(--green-border); }
+.conv-list-items { flex: 1; overflow-y: auto; }
+
+/* ─── CHAT AREA ─── */
+.chat-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.chat-empty-panel { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
+.chat-empty-icon { width: 56px; height: 56px; background: var(--bg-elevated); border: 1px solid var(--border-md); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+
+/* ─── LEADS ─── */
+.leads-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.leads-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+
+/* ─── SETTINGS ─── */
+.settings-layout { display: grid; grid-template-columns: 200px 1fr; gap: 24px; }
+.settings-nav { display: flex; flex-direction: column; gap: 2px; }
+.settings-nav-item { padding: 9px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: background .15s, color .15s; }
+.settings-nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.settings-nav-item.active { background: var(--bg-active); color: var(--text-primary); }
+.settings-section { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; }
+.settings-section-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.settings-section-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.55; }
+.logo-upload { width: 72px; height: 72px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1.5px dashed var(--border-md); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color .2s; color: var(--text-muted); margin-bottom: 18px; }
+.logo-upload:hover { border-color: var(--green-border); color: var(--green-text); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width:900px) {
+  #sidebar { display:none; }
+  #content { padding: 16px; }
+  .dashboard-stats { grid-template-columns: repeat(2,1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .settings-layout { grid-template-columns: 1fr; }
+}
+@media (max-width:640px) {
+  .dashboard-stats { grid-template-columns: repeat(2,1fr); }
+  #conv-view { flex-direction: column; }
+  .conv-list-panel { width: 100%; height: 240px; border-right: none; border-bottom: 1px solid var(--border); }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ ONBOARDING ══════════════ -->
+<div id="onboarding">
+  <div class="ob-card">
+    <div class="ob-header">
+      <div class="ob-logo">
+        <div class="ob-logo-mark">L</div>
+        <div class="ob-logo-name">Lapsso<span>q</span></div>
+      </div>
+      <div class="ob-steps">
+        <div class="ob-step active" id="ob-s1"></div>
+        <div class="ob-step" id="ob-s2"></div>
+        <div class="ob-step" id="ob-s3"></div>
+        <div class="ob-step" id="ob-s4"></div>
+      </div>
+      <h2 class="ob-title" id="ob-title">Bienvenido a Lapssoq</h2>
+      <p class="ob-sub" id="ob-sub">Vamos a configurar tu negocio en menos de 2 minutos.</p>
+    </div>
+    <div class="ob-body" id="ob-body">
+      <div class="form-group">
+        <label class="form-label">Nombre de tu negocio</label>
+        <input class="form-input" id="ob-biz" type="text" placeholder="Ej. Tienda Premium, Clínica Salud+…"/>
+        <p class="form-hint">Este nombre aparecerá en tu panel y en la configuración de tus asistentes.</p>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Industria</label>
+        <select class="form-input" id="ob-industry">
+          <option value="">Selecciona tu industria</option>
+          <option>Retail / Tienda online</option>
+          <option>Salud y bienestar</option>
+          <option>Bienes raíces</option>
+          <option>Gastronomía</option>
+          <option>Servicios profesionales</option>
+          <option>Educación</option>
+          <option>Otro</option>
+        </select>
+      </div>
+    </div>
+    <div class="ob-footer">
+      <button class="btn btn-primary" onclick="obNext()">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APP SHELL ══════════════ -->
+<div id="app" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">L</div>
+      <div class="sidebar-logo-name">Lapsso<span>q</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <div class="nav-item active" onclick="nav('dashboard',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="nav('canales',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1.5C4.41 1.5 1.5 4.41 1.5 8c0 1.16.3 2.25.83 3.2L1.5 14.5l3.3-.83A6.5 6.5 0 108 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        Canales
+      </div>
+      <div class="nav-item" onclick="nav('conversaciones',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M1.5 3.5h13M1.5 8h9M1.5 12.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Conversaciones
+      </div>
+      <div class="nav-item" onclick="nav('leads',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 13.5c0-2.5 2-4.5 4.5-4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11.5 9v5M9 11.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Leads
+      </div>
+      <div class="nav-section-label">Próximamente</div>
+      <div class="nav-item" style="opacity:.4;pointer-events:none;">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 12V5l6-3 6 3v7l-6 3-6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        Analíticas <span class="nav-item-soon">Pronto</span>
+      </div>
+      <div class="nav-item" style="opacity:.4;pointer-events:none;">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M3 3h10v4a5 5 0 01-10 0V3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10v4M5 14h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Automatizaciones <span class="nav-item-soon">Pronto</span>
+      </div>
+      <div class="nav-item" onclick="nav('configuracion',this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.2M8 13.3v1.2M1.5 8h1.2M13.3 8h1.2M3.1 3.1l.85.85M12.05 12.05l.85.85M3.1 12.9l.85-.85M12.05 3.95l.85-.85" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Configuración
+      </div>
+    </nav>
+    <div class="sidebar-plan">
+      <div class="plan-name" id="sb-plan-name">Plan Starter</div>
+      <div class="plan-label">Canales utilizados</div>
+      <div class="plan-bar-track"><div class="plan-bar-fill" id="sb-bar" style="width:0%"></div></div>
+      <div class="plan-usage"><span id="sb-usage">0 de 1 canal</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <div class="topbar-org"><span>Organización</span><span id="topbar-org-name">—</span></div>
+      <div class="topbar-status">
+        <div class="status-dot" id="status-dot" style="background:var(--text-muted);box-shadow:none"></div>
+        <span class="status-label" id="status-label">Sin canales activos</span>
+      </div>
+      <div class="topbar-sep"></div>
+      <div class="topbar-bell" title="Notificaciones">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5a4.5 4.5 0 00-4.5 4.5v2.5L2 10h12l-1.5-1.5V6A4.5 4.5 0 008 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 12.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+      <div class="avatar-btn" id="topbar-avatar" title="Mi perfil">?</div>
+    </div>
+
+    <div id="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div id="view-dashboard" class="view active">
+        <div class="page-header">
+          <div class="page-eyebrow">Panel principal</div>
+          <h1 class="page-title" id="dash-greeting">Bienvenido a Lapssoq</h1>
+          <p class="page-sub">Aquí está el resumen de tu negocio en este momento.</p>
+        </div>
+        <div class="dashboard-stats">
+          <div class="stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5C4.41 1.5 1.5 4.41 1.5 8c0 1.16.3 2.25.83 3.2L1.5 14.5l3.3-.83A6.5 6.5 0 108 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+            <div class="stat-label">Conversaciones hoy</div>
+            <div class="stat-empty">—</div>
+            <div class="stat-sub">Activa un canal para comenzar</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 13.5c0-2.5 2-4.5 4.5-4.5M11.5 9v5M9 11.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+            <div class="stat-label">Leads este mes</div>
+            <div class="stat-empty">—</div>
+            <div class="stat-sub">Aún no hay leads registrados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+            <div class="stat-label">Tiempo de respuesta</div>
+            <div class="stat-empty">—</div>
+            <div class="stat-sub">Disponible con el primer canal</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5C4.41 1.5 1.5 4.41 1.5 8c0 1.16.3 2.25.83 3.2L1.5 14.5l3.3-.83A6.5 6.5 0 108 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 8l2 2 3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="stat-label">Tasa de resolución</div>
+            <div class="stat-empty">—</div>
+            <div class="stat-sub">Disponible con el primer canal</div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="section-title-sm">Conversaciones recientes <a onclick="nav('conversaciones',null)">Ver todas →</a></div>
+            <div class="empty-state" style="padding:32px 16px">
+              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2C5.58 2 2 5.58 2 10c0 1.45.37 2.81 1.03 4L2 18l4-.03A8 8 0 1010 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+              <div class="empty-title">Sin conversaciones aún</div>
+              <div class="empty-desc" style="margin-bottom:0">Las conversaciones de tus clientes aparecerán aquí en tiempo real.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title-sm">Leads recientes <a onclick="nav('leads',null)">Ver todos →</a></div>
+            <div class="empty-state" style="padding:32px 16px">
+              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="8" cy="7" r="4" stroke="currentColor" stroke-width="1.4"/><path d="M2 18c0-3.31 2.69-6 6-6M14 13v6M11 16h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+              <div class="empty-title">Sin leads aún</div>
+              <div class="empty-desc" style="margin-bottom:0">Los contactos interesados en tu negocio aparecerán aquí automáticamente.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CANALES ══ -->
+      <div id="view-canales" class="view">
+        <div class="channels-header">
+          <div>
+            <div class="page-eyebrow">Tus canales</div>
+            <h1 class="page-title">Canales de WhatsApp</h1>
+            <p class="page-sub">Cada canal es un número de WhatsApp con un asistente dedicado que trabaja para tu negocio 24/7.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-new-channel')">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Nuevo canal
+          </button>
+        </div>
+        <div id="channels-grid" class="channels-grid">
+          <!-- empty state -->
+          <div id="channels-empty" style="grid-column:1/-1">
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.03 3 3 7.03 3 12c0 1.74.45 3.37 1.24 4.8L3 21l4.2-.76A9 9 0 1012 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="empty-title">No hay canales creados</div>
+              <div class="empty-desc">Crea tu primer canal para que tu asistente empiece a atender clientes en WhatsApp.</div>
+              <button class="btn btn-primary" onclick="openModal('modal-new-channel')">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Crear primer canal
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CONVERSACIONES ══ -->
+      <div id="view-conversaciones" class="view">
+        <div class="page-header" style="margin-bottom:16px">
+          <div class="page-eyebrow">Bandeja de entrada</div>
+          <h1 class="page-title">Conversaciones</h1>
+        </div>
+        <div id="conv-view" style="height:calc(100vh - 220px)">
+          <div class="conv-list-panel">
+            <div class="conv-list-header">
+              <h3>Mensajes</h3>
+              <div class="search-wrap" style="margin-bottom:10px">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 9.5l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <input class="form-input search-input" type="text" placeholder="Buscar conversación…"/>
+              </div>
+              <div class="conv-filters">
+                <div class="filter-chip active" onclick="setFilter(this)">Todos</div>
+                <div class="filter-chip" onclick="setFilter(this)">Asistente</div>
+                <div class="filter-chip" onclick="setFilter(this)">Humano</div>
+                <div class="filter-chip" onclick="setFilter(this)">Sin leer</div>
+              </div>
+            </div>
+            <div class="conv-list-items" id="conv-list-items">
+              <div class="empty-state" style="padding:40px 16px">
+                <div class="empty-icon" style="width:40px;height:40px">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2C5.13 2 2 5.13 2 9c0 1.3.34 2.52.93 3.6L2 16l3.4-.93A7 7 0 109 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="empty-title" style="font-size:13px">Sin conversaciones</div>
+                <div class="empty-desc" style="font-size:12px;margin-bottom:0">Las conversaciones aparecerán aquí cuando tus clientes escriban.</div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-area">
+            <div class="chat-empty-panel">
+              <div class="chat-empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.03 3 3 7.03 3 12c0 1.74.45 3.37 1.24 4.8L3 21l4.2-.76A9 9 0 1012 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              </div>
+              <div style="font-size:14px;font-weight:600;color:var(--text-secondary)">Selecciona una conversación</div>
+              <div style="font-size:13px;color:var(--text-muted);text-align:center;max-width:220px;line-height:1.6">Elige un contacto de la lista para ver el historial completo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ LEADS ══ -->
+      <div id="view-leads" class="view">
+        <div class="leads-header">
+          <div>
+            <div class="page-eyebrow">CRM básico</div>
+            <h1 class="page-title">Leads</h1>
+            <p class="page-sub">Contactos que mostraron interés en tus productos o servicios.</p>
+          </div>
+          <button class="btn btn-primary" onclick="showToast('Próximamente: agregar lead manualmente','')">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Agregar lead
+          </button>
+        </div>
+        <div class="leads-toolbar">
+          <div class="search-wrap" style="flex:1;max-width:300px">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 9.5l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <input class="form-input search-input" type="text" placeholder="Buscar lead…"/>
+          </div>
+          <select class="form-input" style="width:auto;min-width:150px">
+            <option value="">Todos los estados</option>
+            <option>Nuevo</option>
+            <option>Contactado</option>
+            <option>Interesado</option>
+            <option>Cerrado</option>
+            <option>Perdido</option>
+          </select>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M3 21c0-4.42 2.69-8 6-8M16 17v6M13 20h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="empty-title">No hay leads registrados</div>
+            <div class="empty-desc">Cuando un cliente muestre interés, tu asistente lo marcará como lead automáticamente. También puedes agregarlos manualmente.</div>
+            <button class="btn btn-primary" onclick="showToast('Próximamente: agregar lead manualmente','')">Agregar primer lead</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CONFIGURACIÓN ══ -->
+      <div id="view-configuracion" class="view">
+        <div class="page-header">
+          <div class="page-eyebrow">Ajustes</div>
+          <h1 class="page-title">Configuración</h1>
+          <p class="page-sub">Administra la información de tu negocio y las preferencias de tu cuenta.</p>
+        </div>
+        <div class="settings-layout">
+          <div class="settings-nav">
+            <div class="settings-nav-item active" onclick="setSettingsTab(this,'st-business')">Mi negocio</div>
+            <div class="settings-nav-item" onclick="setSettingsTab(this,'st-hours')">Horario de atención</div>
+            <div class="settings-nav-item" onclick="setSettingsTab(this,'st-account')">Mi cuenta</div>
+          </div>
+          <div>
+            <div id="st-business" class="settings-section settings-tab">
+              <div class="settings-section-title">Información del negocio</div>
+              <div class="settings-section-sub">Estos datos se usan para personalizar tus asistentes y la experiencia de tus clientes.</div>
+              <div class="logo-upload" title="Subir logo">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3v10M7 9l4-6 4 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nombre del negocio</label>
+                <input class="form-input" id="cfg-biz-name" type="text" placeholder="Nombre de tu empresa"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Descripción del negocio</label>
+                <textarea class="form-input" placeholder="Describe brevemente a qué se dedica tu negocio. Tu asistente usará esta información para responder preguntas de clientes."></textarea>
+                <p class="form-hint">Tu asistente usa esta descripción para responder preguntas sobre tu negocio.</p>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Industria</label>
+                <select class="form-input">
+                  <option value="">Selecciona tu industria</option>
+                  <option>Retail / Tienda online</option>
+                  <option>Salud y bienestar</option>
+                  <option>Bienes raíces</option>
+                  <option>Gastronomía</option>
+                  <option>Servicios profesionales</option>
+                  <option>Educación</option>
+                  <option>Otro</option>
+                </select>
+              </div>
+              <div class="divider"></div>
+              <button class="btn btn-primary" onclick="saveSettings()">Guardar cambios</button>
+            </div>
+            <div id="st-hours" class="settings-section settings-tab" style="display:none">
+              <div class="settings-section-title">Horario de atención</div>
+              <div class="settings-section-sub">Tu asistente trabaja 24/7, pero puedes indicar tu horario real para que los clientes sepan cuándo pueden hablar contigo directamente.</div>
+              <div class="form-group">
+                <label class="form-label">Días de atención</label>
+                <select class="form-input">
+                  <option>Lunes a Viernes</option>
+                  <option>Lunes a Sábado</option>
+                  <option>Todos los días</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label">Hora de apertura</label>
+                  <input class="form-input" type="time" value="08:00"/>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label">Hora de cierre</label>
+                  <input class="form-input" type="time" value="18:00"/>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="form-group">
+                <label class="form-label">Mensaje fuera de horario</label>
+                <textarea class="form-input" placeholder="Ej. ¡Hola! Nuestro horario es de lunes a viernes de 8am a 6pm. Te responderemos en cuanto abramos. ¡Gracias!"></textarea>
+                <p class="form-hint">Tu asistente envía este mensaje cuando alguien escribe fuera de tu horario.</p>
+              </div>
+              <button class="btn btn-primary" onclick="showToast('Horario guardado ✓','success')">Guardar cambios</button>
+            </div>
+            <div id="st-account" class="settings-section settings-tab" style="display:none">
+              <div class="settings-section-title">Mi cuenta</div>
+              <div class="settings-section-sub">Administra tus datos de acceso y preferencias personales.</div>
+              <div class="form-group">
+                <label class="form-label">Nombre</label>
+                <input class="form-input" type="text" placeholder="Tu nombre"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Correo electrónico</label>
+                <input class="form-input" type="email" placeholder="tu@email.com"/>
+              </div>
+              <div class="divider"></div>
+              <div class="form-group">
+                <label class="form-label">Contraseña actual</label>
+                <input class="form-input" type="password" placeholder="••••••••"/>
+              </div>
+              <div class="form-row">
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label">Nueva contraseña</label>
+                  <input class="form-input" type="password" placeholder="••••••••"/>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                  <label class="form-label">Confirmar contraseña</label>
+                  <input class="form-input" type="password" placeholder="••••••••"/>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <button class="btn btn-primary" onclick="showToast('Cuenta actualizada ✓','success')">Guardar cambios</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ MODAL: Nuevo canal ══ -->
+<div id="modal-new-channel" class="modal-overlay" style="display:none" onclick="closeModalOutside(event,'modal-new-channel')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Nuevo canal de WhatsApp</div>
+        <div class="modal-sub">Conecta un número de WhatsApp Business y asígnale un asistente.</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-new-channel')">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nombre del canal</label>
+        <input class="form-input" id="new-ch-name" type="text" placeholder="Ej. WhatsApp Principal, WhatsApp Ventas…"/>
+        <p class="form-hint">Elige un nombre que describa para qué usarás este número.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Número de WhatsApp Business</label>
+        <input class="form-input" id="new-ch-number" type="tel" placeholder="+506 8888 0000"/>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Nombre del asistente</label>
+        <input class="form-input" id="new-ch-assistant" type="text" placeholder="Ej. Sofía, Carlos, Laura…"/>
+        <p class="form-hint">El nombre con el que tu asistente se presentará ante tus clientes.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-new-channel')">Cancelar</button>
+      <button class="btn btn-primary" onclick="createChannel()">Crear canal</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let state = {
+  bizName: '',
+  channels: [],   // { id, name, number, assistant, status:'active'|'paused' }
+  obStep: 1,
+};
+
+/* ═══════════════════════════════════════
+   ONBOARDING
+═══════════════════════════════════════ */
+const obSteps = [
+  {
+    title: 'Bienvenido a Lapssoq',
+    sub: 'Vamos a configurar tu negocio en menos de 2 minutos.',
+    body: `
+      <div class="form-group">
+        <label class="form-label">Nombre de tu negocio</label>
+        <input class="form-input" id="ob-biz" type="text" placeholder="Ej. Tienda Premium, Clínica Salud+…"/>
+        <p class="form-hint">Este nombre aparecerá en tu panel y en la configuración de tus asistentes.</p>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Industria</label>
+        <select class="form-input" id="ob-industry">
+          <option value="">Selecciona tu industria</option>
+          <option>Retail / Tienda online</option>
+          <option>Salud y bienestar</option>
+          <option>Bienes raíces</option>
+          <option>Gastronomía</option>
+          <option>Servicios profesionales</option>
+          <option>Educación</option>
+          <option>Otro</option>
+        </select>
+      </div>`
+  },
+  {
+    title: 'Crea tu primer canal',
+    sub: 'Un canal es un número de WhatsApp conectado a tu negocio. Tu asistente responderá desde ahí.',
+    body: `
+      <div class="form-group">
+        <label class="form-label">Nombre del canal</label>
+        <input class="form-input" id="ob-ch-name" type="text" placeholder="Ej. WhatsApp Principal, WhatsApp Ventas…"/>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Número de WhatsApp Business</label>
+        <input class="form-input" id="ob-ch-number" type="tel" placeholder="+506 8888 0000"/>
+        <p class="form-hint">Necesitas una cuenta de WhatsApp Business activa en este número.</p>
+      </div>`
+  },
+  {
+    title: 'Nombra a tu asistente',
+    sub: 'Tu asistente es quien responderá a tus clientes. Dale un nombre que suene natural.',
+    body: `
+      <div class="form-group">
+        <label class="form-label">Nombre del asistente</label>
+        <input class="form-input" id="ob-assistant" type="text" placeholder="Ej. Sofía, Carlos, Laura…"/>
+        <p class="form-hint">El asistente se presentará con este nombre ante tus clientes.</p>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Rol del asistente</label>
+        <select class="form-input">
+          <option>Ventas y atención al cliente</option>
+          <option>Solo atención al cliente</option>
+          <option>Solo ventas</option>
+          <option>Soporte técnico</option>
+        </select>
+      </div>`
+  },
+  {
+    title: '¡Todo listo para activar!',
+    sub: 'Tu asistente está configurado. Puedes activarlo ahora o más tarde desde el panel.',
+    body: `
+      <div style="text-align:center;padding:12px 0 4px">
+        <div style="width:56px;height:56px;background:var(--green-dim);border:1px solid var(--green-border);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px">✅</div>
+        <p id="ob-summary" style="font-size:14px;color:var(--text-secondary);line-height:1.7">Tu asistente está listo para comenzar a trabajar.</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.65">Cuando lo actives, comenzará a responder conversaciones en menos de 60 segundos. Puedes personalizarlo en cualquier momento.</p>
+      </div>`
+  }
+];
+
+function obNext() {
+  const step = state.obStep;
+  // Capture data from current step
+  if (step === 1) {
+    const biz = document.getElementById('ob-biz')?.value.trim();
+    if (!biz) { showToast('Ingresa el nombre de tu negocio','error'); return; }
+    state.bizName = biz;
+  }
+  if (step === 2) {
+    state._obChName = document.getElementById('ob-ch-name')?.value.trim();
+    state._obChNumber = document.getElementById('ob-ch-number')?.value.trim();
+    if (!state._obChName) { showToast('Ingresa un nombre para el canal','error'); return; }
+  }
+  if (step === 3) {
+    state._obAssistant = document.getElementById('ob-assistant')?.value.trim();
+    if (!state._obAssistant) { showToast('Ingresa el nombre del asistente','error'); return; }
+    // update summary
+    setTimeout(() => {
+      const el = document.getElementById('ob-summary');
+      if (el) el.innerHTML = `<strong style="color:var(--text-primary)">${state._obAssistant}</strong> estará listo para responder en <strong style="color:var(--text-primary)">${state._obChName || 'tu canal'}</strong>.`;
+    }, 50);
+  }
+  if (step < 4) {
+    document.getElementById('ob-s' + step).classList.remove('active');
+    document.getElementById('ob-s' + step).classList.add('done');
+    state.obStep++;
+    const next = state.obStep;
+    document.getElementById('ob-s' + next).classList.add('active');
+    document.getElementById('ob-title').textContent = obSteps[next-1].title;
+    document.getElementById('ob-sub').textContent   = obSteps[next-1].sub;
+    document.getElementById('ob-body').innerHTML    = obSteps[next-1].body;
+    if (next === 4) {
+      const footer = document.querySelector('.ob-footer');
+      footer.innerHTML = `<button class="btn btn-ghost" onclick="obFinish(false)">Explorar primero</button><button class="btn btn-primary" onclick="obFinish(true)">Activar asistente →</button>`;
+      // update summary now that we have the data
+      setTimeout(() => {
+        const el = document.getElementById('ob-summary');
+        if (el) el.innerHTML = `<strong style="color:var(--text-primary)">${state._obAssistant||'Tu asistente'}</strong> estará listo para responder en <strong style="color:var(--text-primary)">${state._obChName||'tu canal'}</strong>.`;
+      }, 50);
+    }
+  }
+}
+
+function obFinish(activate) {
+  // Commit channel to state
+  if (state._obChName) {
+    state.channels.push({
+      id: Date.now(),
+      name: state._obChName,
+      number: state._obChNumber || '—',
+      assistant: state._obAssistant || 'Asistente',
+      status: activate ? 'active' : 'paused'
+    });
+  }
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  applyState();
+  showToast('¡Bienvenido a Lapssoq' + (state.bizName ? ', ' + state.bizName : '') + '! 🎉', 'success');
+}
+
+/* ═══════════════════════════════════════
+   APPLY STATE → update UI
+═══════════════════════════════════════ */
+function applyState() {
+  // Topbar
+  document.getElementById('topbar-org-name').textContent = state.bizName || '—';
+  const initials = state.bizName ? state.bizName.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase() : '?';
+  document.getElementById('topbar-avatar').textContent = initials;
+  // Dashboard greeting
+  const dash = document.getElementById('dash-greeting');
+  if (state.bizName) dash.textContent = 'Bienvenido, ' + state.bizName + ' 👋';
+  // Status
+  const activeChannels = state.channels.filter(c => c.status === 'active').length;
+  const dot = document.getElementById('status-dot');
+  const lbl = document.getElementById('status-label');
+  if (activeChannels > 0) {
+    dot.style.background = 'var(--green)';
+    dot.style.boxShadow  = '0 0 6px var(--green)';
+    lbl.textContent = activeChannels + (activeChannels === 1 ? ' canal activo' : ' canales activos');
+  } else {
+    dot.style.background = 'var(--text-muted)';
+    dot.style.boxShadow  = 'none';
+    lbl.textContent = 'Sin canales activos';
+  }
+  // Sidebar plan bar
+  const total = 1; // starter default
+  const used  = state.channels.length;
+  document.getElementById('sb-bar').style.width = Math.min(used/total * 100, 100) + '%';
+  document.getElementById('sb-usage').textContent = used + ' de ' + total + (total===1?' canal':' canales');
+  // Config biz name
+  const cfgName = document.getElementById('cfg-biz-name');
+  if (cfgName) cfgName.value = state.bizName;
+  // Channels view
+  renderChannels();
+}
+
+/* ═══════════════════════════════════════
+   CHANNELS
+═══════════════════════════════════════ */
+function renderChannels() {
+  const grid = document.getElementById('channels-grid');
+  const empty = document.getElementById('channels-empty');
+  if (state.channels.length === 0) {
+    if (empty) empty.style.display = 'block';
+    // remove channel cards
+    grid.querySelectorAll('.channel-card').forEach(c => c.remove());
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+  // Remove old cards
+  grid.querySelectorAll('.channel-card').forEach(c => c.remove());
+  state.channels.forEach(ch => {
+    const card = document.createElement('div');
+    card.className = 'channel-card' + (ch.status === 'active' ? ' active-channel' : '');
+    card.dataset.id = ch.id;
+    const statusBadge = ch.status === 'active'
+      ? '<span class="badge badge-active" style="margin-bottom:12px">Activo</span>'
+      : '<span class="badge badge-paused" style="margin-bottom:12px">Pausado</span>';
+    const actionLabel = ch.status === 'active' ? 'Pausar' : 'Activar';
+    card.innerHTML = `
+      <div class="channel-card-top">
+        <div class="channel-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2C5.58 2 2 5.58 2 10c0 1.45.37 2.81 1.03 4L2 18l4-.03A8 8 0 1010 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="dropdown" id="dd-${ch.id}">
+          <button class="btn btn-icon btn-ghost btn-sm" onclick="toggleDropdown('dd-${ch.id}')">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="3" r="1" fill="currentColor"/><circle cx="7" cy="7" r="1" fill="currentColor"/><circle cx="7" cy="11" r="1" fill="currentColor"/></svg>
+          </button>
+          <div class="dropdown-menu" style="display:none">
+            <div class="dropdown-item" onclick="toggleChannelStatus(${ch.id});closeDropdown('dd-${ch.id}')">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 6.5l1.5 1.5 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              ${actionLabel}
+            </div>
+            <div class="dropdown-sep"></div>
+            <div class="dropdown-item danger" onclick="deleteChannel(${ch.id});closeDropdown('dd-${ch.id}')">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2h3v1.5M10.5 3.5l-.8 7H3.3l-.8-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Eliminar
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="channel-name">${ch.name}</div>
+      <div class="channel-number">${ch.number}</div>
+      ${statusBadge}
+      <div class="channel-assistant">
+        <div class="assistant-avatar">${ch.assistant[0].toUpperCase()}</div>
+        <div>
+          <div class="assistant-name">${ch.assistant}</div>
+          <div class="assistant-role">Asistente de ventas</div>
+        </div>
+        ${ch.status === 'active' ? '<div style="width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex-shrink:0;margin-left:auto"></div>' : ''}
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function createChannel() {
+  const name      = document.getElementById('new-ch-name')?.value.trim();
+  const number    = document.getElementById('new-ch-number')?.value.trim();
+  const assistant = document.getElementById('new-ch-assistant')?.value.trim();
+  if (!name) { showToast('Ingresa un nombre para el canal','error'); return; }
+  if (!assistant) { showToast('Ingresa el nombre del asistente','error'); return; }
+  state.channels.push({ id: Date.now(), name, number: number||'—', assistant, status: 'active' });
+  closeModal('modal-new-channel');
+  document.getElementById('new-ch-name').value = '';
+  document.getElementById('new-ch-number').value = '';
+  document.getElementById('new-ch-assistant').value = '';
+  applyState();
+  showToast('Canal "' + name + '" creado y activo ✓','success');
+}
+
+function toggleChannelStatus(id) {
+  const ch = state.channels.find(c => c.id === id);
+  if (!ch) return;
+  ch.status = ch.status === 'active' ? 'paused' : 'active';
+  applyState();
+  showToast(ch.status === 'active' ? 'Canal activado ✓' : 'Canal pausado', ch.status === 'active' ? 'success' : '');
+}
+
+function deleteChannel(id) {
+  state.channels = state.channels.filter(c => c.id !== id);
+  applyState();
+  showToast('Canal eliminado','error');
+}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+function nav(view, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(i => {
+    if (i.getAttribute('onclick')?.includes("'" + view + "'")) i.classList.add('active');
+  });
+  closeAllDropdowns();
+}
+
+/* ═══════════════════════════════════════
+   SETTINGS TABS
+═══════════════════════════════════════ */
+function setSettingsTab(el, id) {
+  document.querySelectorAll('.settings-tab').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+  document.getElementById(id).style.display = 'block';
+  el.classList.add('active');
+}
+
+function saveSettings() {
+  const newName = document.getElementById('cfg-biz-name')?.value.trim();
+  if (newName) state.bizName = newName;
+  applyState();
+  showToast('Cambios guardados ✓','success');
+}
+
+/* ═══════════════════════════════════════
+   MODAL
+═══════════════════════════════════════ */
+function openModal(id)  { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function closeModalOutside(e,id) { if (e.target.id === id) closeModal(id); }
+
+/* ═══════════════════════════════════════
+   DROPDOWN
+═══════════════════════════════════════ */
+let _openDD = null;
+function toggleDropdown(id) {
+  const menu = document.getElementById(id)?.querySelector('.dropdown-menu');
+  if (!menu) return;
+  const open = menu.style.display !== 'none';
+  closeAllDropdowns();
+  if (!open) { menu.style.display = 'block'; _openDD = id; }
+}
+function closeDropdown(id) {
+  document.getElementById(id)?.querySelector('.dropdown-menu')?.style && (document.getElementById(id).querySelector('.dropdown-menu').style.display = 'none');
+  _openDD = null;
+}
+function closeAllDropdowns() {
+  document.querySelectorAll('.dropdown-menu').forEach(m => m.style.display = 'none');
+  _openDD = null;
+}
+document.addEventListener('click', e => { if (_openDD && !e.target.closest('.dropdown')) closeAllDropdowns(); });
+
+/* ═══════════════════════════════════════
+   FILTERS (visual)
+═══════════════════════════════════════ */
+function setFilter(el) {
+  el.closest('.conv-filters').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+function showToast(msg, type) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type||'');
+  t.innerHTML = `<div class="toast-dot"></div><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+/* ═══════════════════════════════════════
+   INIT — skip onboarding if coming from landing
+═══════════════════════════════════════ */
+// If URL has ?skip=1 go straight to app (useful for direct link testing)
+if (new URLSearchParams(location.search).get('skip')) {
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  applyState();
+}
+</script>
+</body>
+</html>
