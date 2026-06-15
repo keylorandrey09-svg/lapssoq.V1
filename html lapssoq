@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lapssoq — Automatiza tus conversaciones de WhatsApp</title>
+  <meta name="description" content="Deja de responder los mismos mensajes de WhatsApp todo el día. Lapssoq automatiza tu comunicación para que ahorres tiempo, organices conversaciones y atiendas a tus clientes mejor." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --navy-900: #00131d;
+      --navy-800: #001a27;
+      --navy-700: #00202e;
+      --navy-600: #002a3d;
+      --navy-500: #003650;
+      --navy-400: #0a4060;
+      --green:         #22c55e;
+      --green-dim:     rgba(34,197,94,0.12);
+      --green-border:  rgba(34,197,94,0.22);
+      --green-glow:    rgba(34,197,94,0.07);
+      --white:         #ffffff;
+      --text-primary:  rgba(255,255,255,0.92);
+      --text-secondary:rgba(255,255,255,0.52);
+      --text-muted:    rgba(255,255,255,0.28);
+      --border:        rgba(255,255,255,0.07);
+      --border-hover:  rgba(255,255,255,0.14);
+    }
+
+    body { font-family:'Inter',sans-serif; background:var(--navy-700); color:var(--text-primary); -webkit-font-smoothing:antialiased; }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);} }
+    @keyframes fadeIn   { from{opacity:0;}to{opacity:1;} }
+    @keyframes pulseDot { 0%,100%{opacity:1;}50%{opacity:.25;} }
+    @keyframes slideR   { from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:translateX(0);} }
+    @keyframes slideL   { from{opacity:0;transform:translateX(-14px);}to{opacity:1;transform:translateX(0);} }
+    @keyframes float    { 0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);} }
+
+    .au{animation:fadeUp .7s ease both;} .ai{animation:fadeIn .6s ease both;}
+    .d1{animation-delay:.1s;}.d2{animation-delay:.2s;}.d3{animation-delay:.3s;}.d4{animation-delay:.4s;}
+    .reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease;}
+    .reveal.visible{opacity:1;transform:translateY(0);}
+
+    /* ─── Navbar ─── */
+    nav {
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      background:rgba(0,19,29,0.85);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--border);
+      transition:box-shadow .3s;
+    }
+    nav.scrolled{box-shadow:0 1px 40px rgba(0,0,0,0.45);}
+    .nav-inner{max-width:1120px;margin:0 auto;padding:0 24px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+    .nav-logo{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:20px;color:var(--white);letter-spacing:-0.5px;text-decoration:none;}
+    .nav-links{display:flex;align-items:center;gap:30px;}
+    .nav-link{font-size:14px;font-weight:500;color:var(--text-secondary);text-decoration:none;transition:color .2s;}
+    .nav-link:hover{color:var(--white);}
+    .nav-actions{display:flex;align-items:center;gap:8px;}
+
+    /* Iniciar sesión — neutral ghost */
+    .nav-btn-login{
+      font-size:14px;font-weight:600;color:var(--text-secondary);
+      padding:8px 16px;border-radius:8px;text-decoration:none;
+      border:1px solid var(--border-hover);
+      background:transparent;
+      transition:color .2s,border-color .2s,background .2s;
+    }
+    .nav-btn-login:hover{color:var(--white);border-color:rgba(255,255,255,0.26);background:rgba(255,255,255,0.04);}
+
+    /* Comenzar — green primary */
+    .nav-btn-cta{
+      font-size:14px;font-weight:700;color:var(--navy-700);
+      padding:8px 20px;border-radius:8px;text-decoration:none;
+      background:var(--green);
+      border:1px solid transparent;
+      transition:background .2s,box-shadow .2s,transform .15s;
+    }
+    .nav-btn-cta:hover{background:#19b554;box-shadow:0 4px 18px rgba(34,197,94,0.3);transform:translateY(-1px);}
+
+    .nav-mobile-actions{display:none;gap:8px;align-items:center;}
+    .nav-mobile-cta{background:var(--green);color:var(--navy-700);font-size:14px;font-weight:700;padding:8px 18px;border-radius:8px;text-decoration:none;}
+
+    /* ─── Hero ─── */
+    .hero{
+      min-height:100vh;
+      background:var(--navy-700);
+      padding-top:62px;
+      overflow:hidden;
+      position:relative;
+      display:flex;flex-direction:column;justify-content:center;
+    }
+    /* Clean depth layers — no grid lines */
+    .hero-depth{
+      position:absolute;inset:0;pointer-events:none;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% -5%,  rgba(34,197,94,0.06) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 50% at 80% 60%,  rgba(34,197,94,0.03) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 10% 80%,  rgba(0,54,80,0.4)   0%, transparent 70%),
+        linear-gradient(180deg, var(--navy-700) 0%, #001e2b 100%);
+    }
+    /* Subtle noise texture for depth without grid */
+    .hero-noise{
+      position:absolute;inset:0;pointer-events:none;opacity:.018;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size:180px 180px;
+    }
+    /* Glowing orb bottom-right for visual weight */
+    .hero-orb{
+      position:absolute;bottom:-160px;right:-120px;
+      width:580px;height:580px;border-radius:50%;
+      background:radial-gradient(circle,rgba(34,197,94,0.045) 0%,transparent 65%);
+      pointer-events:none;
+    }
+
+    .hero-inner{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:80px 24px 72px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--green-dim);border:1px solid var(--green-border);border-radius:100px;padding:6px 14px;margin-bottom:28px;}
+    .hero-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulseDot 2s infinite;}
+    .hero-badge span{font-size:12px;font-weight:600;color:var(--green);letter-spacing:.05em;text-transform:uppercase;}
+    .hero-h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(36px,4.5vw,58px);font-weight:800;line-height:1.1;letter-spacing:-1.5px;color:var(--white);margin-bottom:24px;}
+    .hero-h1 em{font-style:normal;color:var(--green);}
+    .hero-sub{font-size:17px;line-height:1.72;color:var(--text-secondary);max-width:480px;margin-bottom:40px;}
+    .hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+
+    .btn-primary{background:var(--green);color:var(--navy-700);font-size:15px;font-weight:700;padding:13px 26px;border-radius:10px;text-decoration:none;transition:background .2s,transform .15s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px;}
+    .btn-primary:hover{background:#19b554;transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,197,94,0.28);}
+    .btn-secondary{background:transparent;color:var(--text-primary);font-size:15px;font-weight:600;padding:13px 22px;border-radius:10px;text-decoration:none;border:1px solid var(--border-hover);transition:border-color .2s,background .2s,transform .15s;display:inline-flex;align-items:center;gap:8px;}
+    .btn-secondary:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04);transform:translateY(-1px);}
+
+    .hero-trust{margin-top:36px;display:flex;align-items:center;gap:12px;}
+    .hero-trust-avatars{display:flex;}
+    .hero-trust-avatars span{width:28px;height:28px;border-radius:50%;background:var(--navy-500);border:2px solid var(--navy-700);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--text-secondary);margin-left:-8px;}
+    .hero-trust-avatars span:first-child{margin-left:0;}
+    .hero-trust-text{font-size:13px;color:var(--text-muted);}
+    .hero-trust-text strong{color:var(--text-secondary);}
+
+    /* ─── Chat mock ─── */
+    .hero-visual{position:relative;display:flex;justify-content:center;align-items:center;}
+    .chat-window{background:var(--navy-800);border:1px solid var(--border);border-radius:18px;width:100%;max-width:400px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.5);animation:float 6s ease-in-out infinite;}
+    .chat-header{background:var(--navy-900);padding:16px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);}
+    .chat-header-avatar{width:36px;height:36px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--navy-700);flex-shrink:0;}
+    .chat-header-name{font-size:14px;font-weight:700;color:var(--white);}
+    .chat-header-status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px;}
+    .chat-header-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);display:block;animation:pulseDot 2s infinite;}
+    .chat-body{padding:20px;display:flex;flex-direction:column;gap:14px;min-height:280px;}
+    .msg{max-width:78%;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;}
+    .msg-in {background:var(--navy-600);color:var(--text-primary);align-self:flex-start;border-bottom-left-radius:3px;}
+    .msg-out{background:var(--green);color:var(--navy-700);align-self:flex-end;border-bottom-right-radius:3px;font-weight:500;}
+    .msg-time{font-size:10px;margin-top:4px;opacity:.45;}
+    .msg-typing{background:var(--navy-600);color:var(--text-muted);font-style:italic;font-size:12px;}
+    .typing-dots{display:inline-flex;gap:3px;align-items:center;margin-left:4px;}
+    .typing-dots span{width:4px;height:4px;border-radius:50%;background:var(--text-muted);animation:pulseDot 1.2s infinite;}
+    .typing-dots span:nth-child(2){animation-delay:.2s;}.typing-dots span:nth-child(3){animation-delay:.4s;}
+    .msg-c1{animation:slideL .5s ease .3s both;}.msg-c2{animation:slideR .5s ease .8s both;}
+    .msg-c3{animation:slideL .5s ease 1.3s both;}.msg-c4{animation:slideR .5s ease 1.8s both;}
+    .msg-c5{animation:slideL .5s ease 2.3s both;}
+    .chat-stats{padding:12px 20px;background:var(--navy-900);border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+    .chat-stat{text-align:center;}
+    .chat-stat-val{font-size:15px;font-weight:800;color:var(--green);font-family:'Plus Jakarta Sans',sans-serif;}
+    .chat-stat-label{font-size:10px;color:var(--text-muted);margin-top:1px;}
+
+    /* ─── Logos ─── */
+    .logos-section{background:var(--navy-800);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:44px 24px;}
+    .logos-inner{max-width:1120px;margin:0 auto;}
+    .logos-label{text-align:center;font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:28px;}
+    .logos-grid{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:36px 52px;}
+    .logo-item{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;color:var(--text-muted);letter-spacing:-.3px;transition:color .2s;cursor:default;}
+    .logo-item:hover{color:var(--text-secondary);}
+
+    /* ─── Sections ─── */
+    .section{padding:100px 24px;}
+    .section-inner{max-width:1120px;margin:0 auto;}
+    .section-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:14px;}
+    .section-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(28px,3.5vw,44px);font-weight:800;letter-spacing:-1px;color:var(--white);line-height:1.15;margin-bottom:18px;}
+    .section-sub{font-size:17px;color:var(--text-secondary);line-height:1.7;max-width:540px;}
+
+    /* ─── Benefits ─── */
+    .benefits-section{background:var(--navy-800);}
+    .benefits-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:56px;}
+    .benefit-card{background:var(--navy-700);border:1px solid var(--border);border-radius:16px;padding:32px 28px;transition:border-color .25s,box-shadow .25s,transform .2s;}
+    .benefit-card:hover{border-color:var(--green-border);box-shadow:0 8px 32px rgba(34,197,94,.07);transform:translateY(-3px);}
+    .benefit-icon{width:44px;height:44px;background:var(--green-dim);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+    .benefit-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:var(--white);margin-bottom:10px;}
+    .benefit-desc{font-size:14px;color:var(--text-secondary);line-height:1.65;}
+
+    /* ─── Stats ─── */
+    .stats-section{background:var(--navy-900);padding:80px 24px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+    .stats-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:40px;text-align:center;}
+    .stat-val{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(36px,5vw,56px);font-weight:800;color:var(--green);letter-spacing:-2px;line-height:1;margin-bottom:8px;}
+    .stat-label{font-size:14px;color:var(--text-secondary);font-weight:500;}
+
+    /* ─── Bento features ─── */
+    .features-section{background:var(--navy-700);}
+    .bento-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px;}
+    .bento-card{background:var(--navy-800);border:1px solid var(--border);border-radius:20px;padding:32px;position:relative;overflow:hidden;transition:border-color .25s,transform .2s,box-shadow .2s;}
+    .bento-card:hover{border-color:var(--border-hover);transform:translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,.3);}
+    .bento-card.wide{grid-column:span 2;}
+    .bento-accent{position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--green-glow) 0%,transparent 70%);pointer-events:none;}
+    .bento-icon{font-size:26px;margin-bottom:18px;}
+    .bento-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:10px;}
+    .bento-desc{font-size:14px;color:var(--text-secondary);line-height:1.65;}
+
+    /* ─── Results ─── */
+    .results-section{background:var(--navy-800);}
+    .results-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:56px;}
+    .result-card{background:var(--navy-700);border:1px solid var(--border);border-radius:20px;padding:40px 36px;transition:border-color .25s,box-shadow .25s;}
+    .result-card:hover{border-color:var(--green-border);box-shadow:0 8px 32px rgba(34,197,94,.06);}
+    .result-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(40px,5vw,60px);font-weight:800;color:var(--white);letter-spacing:-2px;line-height:1;}
+    .result-unit{font-size:28px;color:var(--green);font-weight:800;}
+    .result-title{font-size:17px;font-weight:700;color:var(--white);margin-top:14px;margin-bottom:8px;font-family:'Plus Jakarta Sans',sans-serif;}
+    .result-desc{font-size:14px;color:var(--text-secondary);line-height:1.65;}
+
+    /* ─── Pricing ─── */
+    .pricing-section{background:var(--navy-900);}
+    .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px;align-items:start;}
+    .pricing-card{background:var(--navy-800);border:1.5px solid var(--border);border-radius:20px;padding:36px 32px;transition:border-color .2s;}
+    .pricing-card:hover{border-color:var(--border-hover);}
+    .pricing-card.featured{background:var(--navy-600);border-color:var(--green-border);position:relative;box-shadow:0 0 0 1px var(--green-border),0 24px 64px rgba(0,0,0,.4);}
+    .pricing-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--navy-700);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:100px;white-space:nowrap;}
+    .plan-name{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;}
+    .plan-price{font-family:'Plus Jakarta Sans',sans-serif;font-size:44px;font-weight:800;color:var(--white);letter-spacing:-2px;line-height:1;}
+    .plan-price-period{font-size:14px;color:var(--text-muted);font-weight:500;letter-spacing:0;}
+    .plan-desc{font-size:14px;color:var(--text-secondary);margin-top:12px;margin-bottom:28px;line-height:1.6;}
+    .plan-divider{height:1px;background:var(--border);margin-bottom:24px;}
+    .plan-features{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+    .plan-features li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text-secondary);}
+    .feat-check{flex-shrink:0;margin-top:1px;}
+    .btn-plan{width:100%;text-align:center;padding:13px;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none;display:block;transition:background .2s,transform .15s;}
+    .btn-plan-default{background:var(--navy-500);color:var(--white);border:1px solid var(--border-hover);}
+    .btn-plan-default:hover{background:var(--navy-400);}
+    .btn-plan-featured{background:var(--green);color:var(--navy-700);}
+    .btn-plan-featured:hover{background:#19b554;transform:translateY(-1px);}
+
+    /* ─── FAQ ─── */
+    .faq-section{background:var(--navy-800);}
+    .faq-list{max-width:720px;margin:56px auto 0;display:flex;flex-direction:column;gap:4px;}
+    .faq-item{background:var(--navy-700);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s;}
+    .faq-item.open{border-color:var(--green-border);}
+    .faq-q{width:100%;background:none;border:none;cursor:pointer;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:600;color:var(--white);transition:color .2s;}
+    .faq-icon{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--navy-600);display:flex;align-items:center;justify-content:center;transition:background .2s,transform .3s;}
+    .faq-item.open .faq-icon{background:var(--green);transform:rotate(45deg);}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+    .faq-a-inner{padding:0 24px 22px;font-size:14px;color:var(--text-secondary);line-height:1.7;}
+    .faq-item.open .faq-a{max-height:200px;}
+
+    /* ─── Final CTA ─── */
+    .final-cta{
+      background:var(--navy-900);
+      padding:120px 24px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      border-top:1px solid var(--border);
+    }
+    .final-cta::before{
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(34,197,94,.08) 0%,transparent 100%);
+      pointer-events:none;
+    }
+    .final-cta-inner{position:relative;z-index:1;}
+
+    /* ─── Footer ─── */
+    footer{background:var(--navy-900);border-top:1px solid var(--border);padding:72px 24px 32px;}
+    .footer-inner{max-width:1120px;margin:0 auto;}
+    .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:48px;margin-bottom:56px;}
+    .footer-brand-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:20px;color:var(--white);letter-spacing:-.5px;margin-bottom:14px;}
+    .footer-brand-desc{font-size:14px;color:var(--text-muted);line-height:1.65;max-width:240px;}
+    .footer-col-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:18px;}
+    .footer-links{list-style:none;display:flex;flex-direction:column;gap:10px;}
+    .footer-links a{font-size:14px;color:var(--text-secondary);text-decoration:none;transition:color .2s;}
+    .footer-links a:hover{color:var(--white);}
+    .footer-bottom{border-top:1px solid var(--border);padding-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+    .footer-copy{font-size:13px;color:var(--text-muted);}
+
+    /* ─── Responsive ─── */
+    @media(max-width:960px){
+      .benefits-grid{grid-template-columns:repeat(2,1fr);}
+      .bento-grid{grid-template-columns:1fr 1fr;}
+      .bento-card.wide{grid-column:span 2;}
+      .stats-inner{grid-template-columns:repeat(2,1fr);gap:32px;}
+      .pricing-grid{grid-template-columns:1fr;max-width:420px;margin-left:auto;margin-right:auto;}
+      .footer-top{grid-template-columns:1fr 1fr;gap:36px;}
+    }
+    @media(max-width:768px){
+      .hero-inner{grid-template-columns:1fr;gap:48px;padding:72px 24px 56px;}
+      .hero-visual{order:-1;}
+      .chat-window{max-width:340px;}
+      .nav-links,.nav-actions{display:none;}
+      .nav-mobile-actions{display:flex;}
+      .results-grid{grid-template-columns:1fr;}
+      .bento-grid{grid-template-columns:1fr;}
+      .bento-card.wide{grid-column:span 1;}
+      .benefits-grid{grid-template-columns:1fr;}
+    }
+    @media(max-width:480px){
+      .section{padding:72px 20px;}
+      .footer-top{grid-template-columns:1fr;}
+      .stats-inner{grid-template-columns:repeat(2,1fr);gap:24px;}
+      .footer-bottom{flex-direction:column;align-items:flex-start;}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+    svg{display:block;}
+  </style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav role="navigation" aria-label="Navegación principal">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Lapssoq</a>
+    <div class="nav-links">
+      <a href="#beneficios" class="nav-link">Funciones</a>
+      <a href="#precios" class="nav-link">Precios</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+    </div>
+    <div class="nav-actions">
+      <a href="#" class="nav-btn-login">Iniciar sesión</a>
+      <a href="lapssoq-app.html" class="nav-btn-cta">Comenzar</a>
+    </div>
+    <div class="nav-mobile-actions">
+      <a href="#" class="nav-btn-login" style="font-size:13px;padding:7px 12px;">Entrar</a>
+      <a href="lapssoq-app.html" class="nav-mobile-cta">Comenzar</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="hero-depth" aria-hidden="true"></div>
+  <div class="hero-noise" aria-hidden="true"></div>
+  <div class="hero-orb" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge au">
+        <div class="hero-badge-dot" aria-hidden="true"></div>
+        <span>Automatización de WhatsApp para negocios</span>
+      </div>
+      <h1 id="hero-heading" class="hero-h1 au d1">
+        Deja de responder<br>los mismos mensajes <em>todo el día.</em>
+      </h1>
+      <p class="hero-sub au d2">
+        Lapssoq automatiza tu comunicación en WhatsApp para que pases menos tiempo respondiendo preguntas repetitivas y más tiempo enfocado en tu negocio.
+      </p>
+      <div class="hero-actions au d3">
+        <a href="lapssoq-app.html" class="btn-primary">
+          Comenzar gratis
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#funciones" class="btn-secondary">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 5.5L9.5 7.5L6 9.5V5.5Z" fill="currentColor"/></svg>
+          Ver cómo funciona
+        </a>
+      </div>
+      <div class="hero-trust au d4">
+        <div class="hero-trust-avatars" aria-label="Avatares de clientes">
+          <span aria-hidden="true">JM</span>
+          <span aria-hidden="true">LR</span>
+          <span aria-hidden="true">CP</span>
+          <span aria-hidden="true">AV</span>
+        </div>
+        <p class="hero-trust-text"><strong>+1,200 negocios</strong> ya usan Lapssoq</p>
+      </div>
+    </div>
+
+    <div class="hero-visual ai d3" aria-hidden="true">
+      <div class="chat-window">
+        <div class="chat-header">
+          <div class="chat-header-avatar">L</div>
+          <div>
+            <div class="chat-header-name">Agente Lapssoq</div>
+            <div class="chat-header-status">Activo — respondiendo automáticamente</div>
+          </div>
+        </div>
+        <div class="chat-body">
+          <div class="msg msg-in msg-c1">¡Hola! Vi que venden zapatillas personalizadas. ¿Cuánto cuestan?<div class="msg-time">9:41 AM</div></div>
+          <div class="msg msg-out msg-c2">¡Hola! 👋 Nuestras zapatillas personalizadas comienzan desde $89. El envío tarda entre 5 y 7 días. ¿Quieres ver los diseños?<div class="msg-time">9:41 AM · Agente IA</div></div>
+          <div class="msg msg-in msg-c3">Sí, ¿también envían al extranjero?<div class="msg-time">9:42 AM</div></div>
+          <div class="msg msg-out msg-c4">¡Claro! Enviamos a todo el mundo 🌍 Los pedidos internacionales llegan en 10–14 días. ¡Te mando el catálogo ahora!<div class="msg-time">9:42 AM · Agente IA</div></div>
+          <div class="msg msg-in msg-typing msg-c5">Escribiendo<span class="typing-dots"><span></span><span></span><span></span></span></div>
+        </div>
+        <div class="chat-stats">
+          <div class="chat-stat"><div class="chat-stat-val">2s</div><div class="chat-stat-label">Resp. promedio</div></div>
+          <div class="chat-stat"><div class="chat-stat-val">24/7</div><div class="chat-stat-label">Siempre activo</div></div>
+          <div class="chat-stat"><div class="chat-stat-val">80%</div><div class="chat-stat-label">Automatizado</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ LOGOS ═══ -->
+<div class="logos-section reveal">
+  <div class="logos-inner">
+    <p class="logos-label">Utilizado por negocios que dependen de WhatsApp cada día</p>
+    <div class="logos-grid">
+      <span class="logo-item">Sneakers MX</span>
+      <span class="logo-item">Clínica Salud+</span>
+      <span class="logo-item">RealEstate Pro</span>
+      <span class="logo-item">Moda Latina</span>
+      <span class="logo-item">Cursos Digital</span>
+      <span class="logo-item">AutoParts CR</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BENEFICIOS ═══ -->
+<section id="beneficios" class="section benefits-section" aria-labelledby="benefits-heading">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-eyebrow">Por qué Lapssoq</p>
+      <h2 id="benefits-heading" class="section-title">Tu WhatsApp, organizado<br>y funcionando solo.</h2>
+      <p class="section-sub">Conecta tu número, describe tu negocio, y Lapssoq se encarga de responder. Tú dedica ese tiempo a lo que realmente importa.</p>
+    </div>
+    <div class="benefits-grid">
+      <div class="benefit-card reveal">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#22c55e" stroke-width="1.8"/><path d="M11 7v4l2.5 2.5" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="benefit-title">Atención 24/7 automatizada</h3>
+        <p class="benefit-desc">Tu agente responde al instante, a medianoche, fines de semana y festivos. Sin consultas perdidas.</p>
+      </div>
+      <div class="benefit-card reveal d1">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 5h16M3 11h10M3 17h13" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="17" r="3" fill="#22c55e"/></svg>
+        </div>
+        <h3 class="benefit-title">Nunca pierdas un mensaje</h3>
+        <p class="benefit-desc">Cada conversación es capturada, ordenada y marcada. Nada se pierde, nunca más.</p>
+      </div>
+      <div class="benefit-card reveal d2">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="3" width="7" height="7" rx="2" stroke="#22c55e" stroke-width="1.8"/><rect x="12" y="3" width="7" height="7" rx="2" stroke="#22c55e" stroke-width="1.8"/><rect x="3" y="12" width="7" height="7" rx="2" stroke="#22c55e" stroke-width="1.8"/><rect x="12" y="12" width="7" height="7" rx="2" stroke="#22c55e" stroke-width="1.8"/></svg>
+        </div>
+        <h3 class="benefit-title">Conversaciones organizadas</h3>
+        <p class="benefit-desc">Clasifica chats por intención, etapa y prioridad automáticamente. Tu bandeja siempre bajo control.</p>
+      </div>
+      <div class="benefit-card reveal d3">
+        <div class="benefit-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3l2 6h6l-5 3.5 2 6L11 15l-5 3.5 2-6L3 9h6l2-6z" stroke="#22c55e" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 class="benefit-title">Visibilidad total de tus chats</h3>
+        <p class="benefit-desc">Ve de un vistazo qué conversaciones están abiertas, cuáles ya fueron atendidas y cuáles necesitan tu atención.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<div class="stats-section reveal" role="region" aria-label="Estadísticas clave">
+  <div class="stats-inner">
+    <div><div class="stat-val">3×</div><div class="stat-label">Tiempos de respuesta más rápidos</div></div>
+    <div><div class="stat-val">80%</div><div class="stat-label">Menos respuestas manuales</div></div>
+    <div><div class="stat-val">24/7</div><div class="stat-label">Disponibilidad del negocio</div></div>
+    <div><div class="stat-val">+40%</div><div class="stat-label">Más oportunidades identificadas</div></div>
+  </div>
+</div>
+
+<!-- ═══ FUNCIONES BENTO ═══ -->
+<section id="funciones" class="section features-section" aria-labelledby="features-heading">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-eyebrow">Plataforma</p>
+      <h2 id="features-heading" class="section-title">Todo lo que necesitas para gestionar<br>conversaciones de forma inteligente.</h2>
+    </div>
+    <div class="bento-grid">
+      <div class="bento-card wide reveal">
+        <div class="bento-accent" aria-hidden="true"></div>
+        <div class="bento-icon">🤖</div>
+        <h3 class="bento-title">Agentes de IA inteligentes</h3>
+        <p class="bento-desc">Entrena tu agente con la información de tu negocio: productos, precios, políticas y preguntas frecuentes. Responde como un miembro del equipo experto, de forma consistente e instantánea.</p>
+      </div>
+      <div class="bento-card reveal d1">
+        <div class="bento-icon">💬</div>
+        <h3 class="bento-title">Conversaciones organizadas</h3>
+        <p class="bento-desc">Los chats se etiquetan automáticamente por tema, prioridad y etapa para que siempre sepas qué requiere tu atención.</p>
+      </div>
+      <div class="bento-card reveal d1">
+        <div class="bento-icon">🎯</div>
+        <h3 class="bento-title">Leads y oportunidades</h3>
+        <p class="bento-desc">Identifica clientes potenciales en el momento en que contactan. Rastrea cada oportunidad desde el primer mensaje hasta la venta cerrada.</p>
+      </div>
+      <div class="bento-card reveal d2">
+        <div class="bento-icon">📊</div>
+        <h3 class="bento-title">Analíticas claras</h3>
+        <p class="bento-desc">Tiempos de respuesta, tasas de conversión y horas pico. Decisiones respaldadas por datos reales de tus conversaciones.</p>
+      </div>
+      <div class="bento-card wide reveal d2">
+        <div class="bento-accent" aria-hidden="true"></div>
+        <div class="bento-icon">⚡</div>
+        <h3 class="bento-title">Configuración sencilla — activo en minutos</h3>
+        <p class="bento-desc">No necesitas conocimientos técnicos. Conecta tu número de WhatsApp, configura tu agente en lenguaje natural y listo. La mayoría de negocios están operativos el mismo día que se registran.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RESULTADOS ═══ -->
+<section class="section results-section" aria-labelledby="results-heading">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-eyebrow">Resultados</p>
+      <h2 id="results-heading" class="section-title">Tu negocio siempre disponible.</h2>
+      <p class="section-sub">Resultados reales que experimentan los negocios que usan Lapssoq desde el primer día.</p>
+    </div>
+    <div class="results-grid">
+      <div class="result-card reveal">
+        <div><span class="result-num">2</span><span class="result-unit">s</span></div>
+        <h3 class="result-title">Tiempo de respuesta promedio</h3>
+        <p class="result-desc">Mientras la competencia tarda horas en contestar, tu agente responde en segundos, a cualquier hora del día, con respuestas precisas y personalizadas.</p>
+      </div>
+      <div class="result-card reveal d1">
+        <div><span class="result-num">5×</span></div>
+        <h3 class="result-title">Más conversaciones atendidas</h3>
+        <p class="result-desc">Un agente maneja el volumen de cinco agentes de servicio al cliente simultáneamente, sin cansancio, sin errores, sin horas extra.</p>
+      </div>
+      <div class="result-card reveal">
+        <div><span class="result-num">80</span><span class="result-unit">%</span></div>
+        <h3 class="result-title">Menos trabajo manual</h3>
+        <p class="result-desc">Deja de copiar y pegar las mismas respuestas. Lapssoq gestiona consultas repetitivas automáticamente para que tu equipo se enfoque en lo que vale.</p>
+      </div>
+      <div class="result-card reveal d1">
+        <div><span class="result-num">+40</span><span class="result-unit">%</span></div>
+        <h3 class="result-title">Más oportunidades identificadas</h3>
+        <p class="result-desc">El agente señala cada lead, hace seguimiento a compradores interesados y asegura que ninguna venta potencial quede sin atender.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRECIOS ═══ -->
+<section id="precios" class="section pricing-section" aria-labelledby="pricing-heading">
+  <div class="section-inner">
+    <div style="text-align:center;" class="reveal">
+      <p class="section-eyebrow">Planes</p>
+      <h2 id="pricing-heading" class="section-title">Planes diseñados para crecer con tu negocio.</h2>
+      <p class="section-sub" style="margin:0 auto;">Comienza gratis. Actualiza cuando estés listo. Sin compromisos a largo plazo.</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- Starter -->
+      <div class="pricing-card reveal">
+        <p class="plan-name">Starter</p>
+        <div class="plan-price">$0<span class="plan-price-period">/mes</span></div>
+        <p class="plan-desc">Para negocios que recién comienzan con la automatización de WhatsApp.</p>
+        <hr class="plan-divider">
+        <ul class="plan-features" role="list">
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>1 número de WhatsApp</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Hasta 200 conversaciones/mes</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Agente IA básico</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Soporte por correo</li>
+        </ul>
+        <a href="lapssoq-app.html" class="btn-plan btn-plan-default">Comenzar gratis</a>
+      </div>
+      <!-- Growth -->
+      <div class="pricing-card featured reveal d1" style="position:relative;">
+        <div class="pricing-badge">Más popular</div>
+        <p class="plan-name">Growth</p>
+        <div class="plan-price">$49<span class="plan-price-period">/mes</span></div>
+        <p class="plan-desc">Para negocios en crecimiento listos para escalar su comunicación con clientes.</p>
+        <hr class="plan-divider">
+        <ul class="plan-features" role="list">
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.2)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>3 números de WhatsApp</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.2)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Conversaciones ilimitadas</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.2)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>IA avanzada + calificación de leads</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.2)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Panel de analíticas</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.2)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Soporte prioritario</li>
+        </ul>
+        <a href="lapssoq-app.html" class="btn-plan btn-plan-featured">Iniciar prueba gratis</a>
+      </div>
+      <!-- Business -->
+      <div class="pricing-card reveal d2">
+        <p class="plan-name">Business</p>
+        <div class="plan-price">$149<span class="plan-price-period">/mes</span></div>
+        <p class="plan-desc">Para operaciones establecidas con alto volumen de conversaciones y múltiples equipos.</p>
+        <hr class="plan-divider">
+        <ul class="plan-features" role="list">
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>10 números de WhatsApp</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Conversaciones ilimitadas</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Entrenamiento personalizado del agente IA</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Analíticas avanzadas y exportaciones</li>
+          <li><svg class="feat-check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="rgba(34,197,94,0.15)"/><path d="M5 8l2 2 4-4" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Gerente de cuenta dedicado</li>
+        </ul>
+        <a href="#" class="btn-plan btn-plan-default">Hablar con ventas</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section id="faq" class="section faq-section" aria-labelledby="faq-heading">
+  <div class="section-inner">
+    <div style="text-align:center;" class="reveal">
+      <p class="section-eyebrow">Preguntas frecuentes</p>
+      <h2 id="faq-heading" class="section-title">Todo lo que necesitas saber</h2>
+    </div>
+    <div class="faq-list" role="list">
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false">¿Necesito conocimientos técnicos para configurar Lapssoq?<span class="faq-icon" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>
+        <div class="faq-a" role="region"><div class="faq-a-inner">Para nada. Lapssoq está diseñado para dueños de negocios, no para programadores. Configuras tu agente desde una interfaz sencilla usando lenguaje natural — sin código, sin integraciones, sin conocimientos técnicos.</div></div>
+      </div>
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false">¿Puedo usar mi número de WhatsApp actual?<span class="faq-icon" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>
+        <div class="faq-a" role="region"><div class="faq-a-inner">Sí. Puedes conectar tu número de WhatsApp Business actual a Lapssoq. Tus clientes siguen escribiendo al mismo número que ya conocen — la única diferencia es que las respuestas pasan a ser instantáneas y automáticas.</div></div>
+      </div>
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false">¿Cuánto tiempo lleva la configuración?<span class="faq-icon" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>
+        <div class="faq-a" role="region"><div class="faq-a-inner">La mayoría de negocios están activos en pocas horas después de registrarse. Conectas tu número, describes tu negocio y productos al agente, y ya está. No se necesitan llamadas de incorporación.</div></div>
+      </div>
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false">¿Puedo cambiar o actualizar mi plan más adelante?<span class="faq-icon" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>
+        <div class="faq-a" role="region"><div class="faq-a-inner">Por supuesto. Puedes subir, bajar o cancelar tu plan en cualquier momento desde la configuración de tu cuenta. Sin compromisos a largo plazo, sin tarifas de cancelación. La facturación es mensual y totalmente flexible.</div></div>
+      </div>
+      <div class="faq-item reveal" role="listitem">
+        <button class="faq-q" aria-expanded="false">¿Qué pasa si necesito ayuda o algo no funciona?<span class="faq-icon" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>
+        <div class="faq-a" role="region"><div class="faq-a-inner">Todos los planes incluyen soporte. El plan Starter tiene soporte por correo con tiempos de respuesta rápidos. Los planes Growth y Business incluyen soporte prioritario con una línea directa a nuestro equipo.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section class="final-cta" aria-labelledby="final-cta-heading">
+  <div class="final-cta-inner">
+    <p class="section-eyebrow reveal" style="text-align:center;margin-bottom:16px;">¿Listo para crecer?</p>
+    <h2 id="final-cta-heading" class="reveal" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(28px,4vw,50px);font-weight:800;color:var(--white);letter-spacing:-1.5px;line-height:1.15;max-width:620px;margin:0 auto 20px;text-align:center;">
+      Empieza hoy y deja que tu negocio responda <em style="font-style:normal;color:var(--green);">aunque tú no puedas.</em>
+    </h2>
+    <p class="reveal d1" style="font-size:16px;color:var(--text-secondary);max-width:360px;margin:0 auto 40px;line-height:1.7;text-align:center;">
+      Configuración en minutos. Sin tarjeta de crédito. Cancela cuando quieras.
+    </p>
+    <div class="reveal d2" style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <a href="lapssoq-app.html" class="btn-primary" style="font-size:16px;padding:15px 32px;">
+        Comenzar gratis
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#" class="btn-secondary" style="font-size:16px;padding:15px 28px;">Hablar con ventas</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer role="contentinfo">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-name">Lapssoq</div>
+        <p class="footer-brand-desc">Automatización inteligente de WhatsApp para negocios que no pueden permitirse perder una conversación.</p>
+      </div>
+      <div>
+        <h3 class="footer-col-title">Producto</h3>
+        <ul class="footer-links"><li><a href="#">Funciones</a></li><li><a href="#">Precios</a></li><li><a href="#">Novedades</a></li><li><a href="#">Hoja de ruta</a></li></ul>
+      </div>
+      <div>
+        <h3 class="footer-col-title">Empresa</h3>
+        <ul class="footer-links"><li><a href="#">Nosotros</a></li><li><a href="#">Blog</a></li><li><a href="#">Empleo</a></li><li><a href="#">Contacto</a></li></ul>
+      </div>
+      <div>
+        <h3 class="footer-col-title">Recursos</h3>
+        <ul class="footer-links"><li><a href="#">Documentación</a></li><li><a href="#">Centro de ayuda</a></li><li><a href="#">Estado del sistema</a></li><li><a href="#">Comunidad</a></li></ul>
+      </div>
+      <div>
+        <h3 class="footer-col-title">Legal</h3>
+        <ul class="footer-links"><li><a href="#">Privacidad</a></li><li><a href="#">Términos de uso</a></li><li><a href="#">Cookies</a></li><li><a href="#">GDPR</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 Lapssoq. Todos los derechos reservados.</p>
+      <p class="footer-copy">Construido para negocios que funcionan por WhatsApp.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const obs = new IntersectionObserver(
+    e => e.forEach(x => { if(x.isIntersecting){x.target.classList.add('visible');obs.unobserve(x.target);} }),
+    {threshold:0.1,rootMargin:'0px 0px -48px 0px'}
+  );
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => { i.classList.remove('open'); i.querySelector('.faq-q').setAttribute('aria-expanded','false'); });
+      if(!open){ item.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+    });
+  });
+
+  // Navbar scroll shadow
+  const navEl = document.querySelector('nav');
+  window.addEventListener('scroll', () => navEl.classList.toggle('scrolled', window.scrollY > 10), {passive:true});
+</script>
+</body>
+</html>
